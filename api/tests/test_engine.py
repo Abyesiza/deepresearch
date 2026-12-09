@@ -189,3 +189,21 @@ def test_reader_uses_text_supplied_by_social_sources(tmp_path):
     d = r.read(h)
     assert (d.domain, d.kind, d.via) == ("pat@news.ycombinator.com", "comment", "hn")
     assert r.read(Hit("https://x.org", text="too short", arm="hn:en:us-en")) is None
+
+
+def test_unreachable_source_is_dropped_for_the_rest_of_the_run(tmp_path):
+    from deepresearch.sources import Source
+
+    class Down(Source):
+        name = "down"
+        calls = 0
+
+        def search(self, query, lang, region, n):
+            self.calls += 1
+            raise OSError("blocked")
+
+    docs, down = build(1), Down()
+    eng = DeepResearch([FakeSource(docs), down], FakeReader(docs), fake_llm, langs=("en", "fr", "zh", "ar"), extra_regions=(), cfg=Config(max_rounds=6, arms_per_round=4))
+    eng.run("x")
+    assert down.dead and down.calls == Down.dead_after
+    assert eng.docs

@@ -1,4 +1,5 @@
 import { Fragment, type ReactNode } from "react";
+import { categoryOf } from "@/components/SourceList";
 import type { Ref } from "@/lib/types";
 
 const CITE = /(\[\s*\d+(?:\s*[,;–-]\s*\d+)*\s*\])/g;
@@ -57,6 +58,7 @@ export function Answer({ text, refs }: { text: string; refs: Ref[] }) {
               <span className="refs__n mono">{r.id}</span>
               <a href={r.url} target="_blank" rel="noreferrer noopener">
                 <span className="refs__domain">{r.domain}</span>
+                {r.via ? <span className={`tag tag--${categoryOf(r.via).toLowerCase()}`}>{categoryOf(r.via)}</span> : null}
                 <span className="refs__url">{r.url.replace(/^https?:\/\/(www\.)?/, "")}</span>
               </a>
             </li>

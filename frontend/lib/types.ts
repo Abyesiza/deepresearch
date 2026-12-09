@@ -24,7 +24,7 @@ export type Deepen = {
 
 export type Round = { n: number; docs: number; arms: string[] };
 
-export type Ref = { id: number; url: string; domain: string };
+export type Ref = { id: number; url: string; domain: string; kind?: string; via?: string };
 
 export type Verdict = "supported" | "refuted" | "uncertain";
 

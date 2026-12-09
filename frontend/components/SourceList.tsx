@@ -15,7 +15,9 @@ const CATEGORY: Record<string, string> = {
   links: "Linked",
 };
 
-export const category = (s: Source) => CATEGORY[s.via ?? ""] ?? "Web";
+export const categoryOf = (via?: string) => CATEGORY[via ?? ""] ?? "Web";
+
+export const category = (s: Source) => categoryOf(s.via);
 
 const PLATFORM: Record<string, string> = { hn: "Hacker News", stackexchange: "Stack Exchange" };
 

@@ -143,7 +143,7 @@ def answer(question, report, eng):
     for o in eng.obs:
         strength[o.url] = max(strength.get(o.url, 0.0), abs(o.stance) * o.conf)
     docs = sorted(eng.docs.values(), key=lambda d: -strength.get(d.url, 0.0))[:30]
-    refs = [{"id": i + 1, "url": d.url, "domain": d.domain} for i, d in enumerate(docs)]
+    refs = [{"id": i + 1, "url": d.url, "domain": d.domain, "kind": d.kind, "via": d.via} for i, d in enumerate(docs)]
     brief = [{k: r[k] for k in ("hypothesis", "p_true", "ci90", "verdict", "conflict", "independent_clusters", "causal_label", "gaps", "support", "dissent")} for r in report]
     sources = [{"id": r["id"], "domain": r["domain"], "kind": d.kind, "excerpt": d.text[:400]} for r, d in zip(refs, docs)]
     text = llm().text(ANSWER, json.dumps({"question": question, "hypotheses": brief, "sources": sources}, ensure_ascii=False), json_mode=False).strip()

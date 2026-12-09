@@ -24,19 +24,36 @@ class Source:
     name = "source"
     langs = None
     shorten = True
+    # After this many calls without a single result the source is treated as unreachable for the run.
+    dead_after = 4
+    ok = 0
+    failed = 0
+
+    @property
+    def dead(self):
+        return self.ok == 0 and self.failed >= self.dead_after
 
     def search(self, query, lang, region, n):
         raise NotImplementedError
 
+    def track(self, hits):
+        if hits:
+            self.ok += 1
+        else:
+            self.failed += 1
+        return hits
+
     def hits(self, query, lang, region, n):
+        if self.dead:
+            return []
         try:
             found = self.search(query, lang, region, n)
             short = shorten(query) if self.shorten else ""
             if not found and short and short != query:
                 found = self.search(short, lang, region, n)
-            return [Hit(u, t, lang, region, f"{self.name}:{lang}:{region}") for u, t in found]
+            return self.track([Hit(u, t, lang, region, f"{self.name}:{lang}:{region}") for u, t in found])
         except Exception:
-            return []
+            return self.track([])
 
 
 class DDGSource(Source):
@@ -103,15 +120,17 @@ class RichSource(Source):
     """A source whose results already carry the text (posts, comments, abstracts)."""
 
     def hits(self, query, lang, region, n):
+        if self.dead:
+            return []
         try:
             found = self.items(query, lang, region, n)
             short = shorten(query) if self.shorten else ""
             if not found and short and short != query:
                 found = self.items(short, lang, region, n)
         except Exception:
-            return []
+            return self.track([])
         arm = f"{self.name}:{lang}:{region}"
-        return [Hit(i["url"], i.get("title", ""), lang, region, arm, i.get("text", ""), i.get("domain", ""), i.get("kind", "")) for i in found]
+        return self.track([Hit(i["url"], i.get("title", ""), lang, region, arm, i.get("text", ""), i.get("domain", ""), i.get("kind", "")) for i in found])
 
     def items(self, query, lang, region, n):
         raise NotImplementedError
@@ -163,6 +182,7 @@ class GDELTSource(Source):
     """Worldwide news in 65 languages via the GDELT DOC API (articles are then fetched by the reader)."""
 
     name = "gdelt"
+    shorten = False  # search() already reduces the query to keywords
     gap = 5.5  # GDELT allows one request every 5 seconds
     _lock = threading.Lock()
     _last = 0.0

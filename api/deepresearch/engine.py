@@ -153,7 +153,7 @@ class DeepResearch:
 
     def round(self, pool, links):
         jobs = []
-        open_ = {k for k in self.arms if any((k, q) not in self.done for q in self.queries)}
+        open_ = {k for k, a in self.arms.items() if not getattr(a.source, "dead", False) and any((k, q) not in self.done for q in self.queries)}
         for k in self.bandit.pick(self.cfg.arms_per_round, open_):
             a = self.arms[k]
             qs = [q for q in self.queries if (k, q) not in self.done][: self.cfg.queries_per_round]
