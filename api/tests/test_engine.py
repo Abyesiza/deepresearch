@@ -146,3 +146,46 @@ def test_source_retries_with_keyword_query_when_empty():
     s = Strict()
     hits = s.hits("does time restricted eating improve insulin resistance independently", "en", "us-en", 3)
     assert [h.url for h in hits] == ["https://x.org/a"] and len(s.seen) == 2
+
+
+class AlwaysMore:
+    def score(self, feats):
+        return [{"recommended_action": "NeedsMoreResearch"} for _ in feats]
+
+
+def test_needs_more_research_widens_languages_queries_and_budget(tmp_path):
+    docs = build(1)
+    bus, deepened = EventBus(), []
+    bus.on("deepen", lambda **kw: deepened.append(kw))
+    cfg = Config(max_rounds=2, max_docs=10, max_deepen=1, deepen_rounds=2, deepen_docs=10)
+    eng = DeepResearch([FakeSource(docs)], FakeReader(docs), fake_llm, langs=("en",), extra_regions=(), scorer=AlwaysMore(), bus=bus, cfg=cfg, widen_langs=("fr", "zh"), widen_regions=("za-en",))
+    rep = eng.run("x")
+    assert len(deepened) == 1
+    assert {"ddg:fr:fr-fr", "ddg:zh:cn-zh", "ddg:en:za-en"} <= set(deepened[0]["arms"])
+    assert "A B controlled trial" in deepened[0]["queries"] and "A B controlled trial" in eng.queries
+    assert 10 < len(eng.seen) <= 20
+    assert cfg.max_docs == 10, "the caller's Config must not be mutated"
+    assert any(r["gaps"] for r in rep)
+
+
+def test_no_deepening_when_causal_model_is_satisfied(tmp_path):
+    class Satisfied:
+        def score(self, feats):
+            return [{"recommended_action": "DirectCausal"} for _ in feats]
+
+    docs = build(1)
+    bus, deepened = EventBus(), []
+    bus.on("deepen", lambda **kw: deepened.append(kw))
+    eng = DeepResearch([FakeSource(docs)], FakeReader(docs), fake_llm, langs=("en",), extra_regions=(), scorer=Satisfied(), bus=bus, cfg=Config(max_rounds=2, max_deepen=2), widen_langs=("fr",))
+    rep = eng.run("x")
+    assert not deepened and not any(r["gaps"] for r in rep)
+
+
+def test_reader_uses_text_supplied_by_social_sources(tmp_path):
+    from deepresearch.core import Hit
+
+    r = Reader(cache=str(tmp_path))
+    h = Hit("https://news.ycombinator.com/item?id=1", "", "en", "us-en", "hn:en:us-en", "We tried a four-day week for a year; output went up because recurring meetings were cut in half.", "pat@news.ycombinator.com", "comment")
+    d = r.read(h)
+    assert (d.domain, d.kind, d.via) == ("pat@news.ycombinator.com", "comment", "hn")
+    assert r.read(Hit("https://x.org", text="too short", arm="hn:en:us-en")) is None

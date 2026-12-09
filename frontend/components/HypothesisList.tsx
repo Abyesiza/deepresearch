@@ -21,7 +21,8 @@ export function HypothesisList({
     <ol className="hyps">
       {hypotheses.map((h, i) => {
         const r = report?.[i];
-        const has = p[i] !== undefined;
+        // Zero-width interval at exactly the prior means no source addressed this hypothesis.
+        const has = p[i] !== undefined && !(Math.abs(p[i] - 0.5) < 0.005 && hi[i] - lo[i] < 0.005);
         return (
           <li key={i} className="hyp">
             <div className="hyp__head">
@@ -37,15 +38,22 @@ export function HypothesisList({
                     <span className="meter__band" style={{ left: pct(lo[i]), width: `${Math.max(0.6, (hi[i] - lo[i]) * 100)}%` }} />
                     <span className="meter__dot" style={{ left: pct(p[i]) }} />
                   </>
-                ) : (
+                ) : p[i] === undefined ? (
                   <span className="meter__pending" />
-                )}
+                ) : null}
               </div>
               <span className="meter__value mono">{has ? pct(p[i]) : "—"}</span>
             </div>
             {has ? (
               <p className="helper">
                 90% interval {pct(lo[i])}–{pct(hi[i])}
+              </p>
+            ) : p[i] !== undefined ? (
+              <p className="helper">No source has addressed this hypothesis yet</p>
+            ) : null}
+            {r && r.gaps?.length ? (
+              <p className="gaps">
+                <span className="gaps__k">Needs more research</span> {r.gaps.join(" · ")}
               </p>
             ) : null}
             {r && !compact ? (

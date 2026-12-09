@@ -22,6 +22,10 @@ INTERNAL_SUFFIXES = (".local", ".localdomain", ".internal", ".intranet", ".corp"
 PUBMED = re.compile(r"^https?://pubmed\.ncbi\.nlm\.nih\.gov/(\d+)/?$")
 
 
+def via(hit):
+    return hit.arm.split(":")[0] if hit.arm else ""
+
+
 class Guard(ur.HTTPRedirectHandler):
     def __init__(self, ok):
         self.ok = ok
@@ -33,10 +37,11 @@ class Guard(ur.HTTPRedirectHandler):
 
 
 class Reader:
-    def __init__(self, cache=".cache", timeout=12, max_chars=8000, max_bytes=15_000_000, delay=1.0, min_chars=200, blocked=BLOCKED):
+    def __init__(self, cache=".cache", timeout=12, max_chars=8000, max_bytes=15_000_000, delay=1.0, min_chars=200, blocked=BLOCKED, min_post_chars=80):
         self.dir = Path(cache)
         self.dir.mkdir(parents=True, exist_ok=True)
         self.timeout, self.max_chars, self.max_bytes, self.delay, self.min_chars, self.blocked = timeout, max_chars, max_bytes, delay, min_chars, blocked
+        self.min_post_chars = min_post_chars
         self.lock, self.last = Lock(), {}
         self.guard = lambda: Guard(self.safe)
 
@@ -99,13 +104,17 @@ class Reader:
         except Exception:
             return None
         text = text.strip()
-        return Doc(hit.url, domain, kind, text[: self.max_chars], hit.lang, hit.region, links) if len(text) >= self.min_chars else None
+        return Doc(hit.url, domain, kind, text[: self.max_chars], hit.lang, hit.region, links, via(hit)) if len(text) >= self.min_chars else None
 
     def read(self, hit):
+        if hit.text:
+            text = hit.text.strip()
+            domain = hit.domain or urlparse(hit.url).hostname.lower().removeprefix("www.")
+            return Doc(hit.url, domain, hit.kind or "text", text[: self.max_chars], hit.lang, hit.region, (), via(hit)) if len(text) >= self.min_post_chars else None
         f = self.dir / (hashlib.sha1(hit.url.encode()).hexdigest() + ".json")
         if f.exists():
             d = json.loads(f.read_text())
-            return Doc(**{**d, "links": tuple(d["links"])})
+            return Doc(**{**d, "links": tuple(d["links"]), "via": via(hit) or d.get("via", "")})
         doc = self.load(hit)
         if doc:
             f.write_text(json.dumps(asdict(doc)))

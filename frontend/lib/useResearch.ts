@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { Depth, ReportRow, ResearchState, Source, Stage } from "./types";
+import type { Deepen, Depth, Ref, ReportRow, ResearchState, Source, Stage } from "./types";
 
 export const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
 
@@ -24,12 +24,14 @@ const initial: ResearchState = {
   hypotheses: [],
   queries: [],
   rounds: [],
+  deepens: [],
   p: [],
   lo: [],
   hi: [],
   sources: [],
   report: null,
   answer: null,
+  refs: [],
   error: null,
   startedAt: 0,
   finishedAt: 0,
@@ -72,6 +74,7 @@ export function useResearch() {
           sources: [...s.sources, ...d.sources],
         })),
       );
+      on<Deepen>("deepen", (d) => setState((s) => ({ ...s, deepens: [...s.deepens, d] })));
       on<{ report: ReportRow[] }>("report", (d) =>
         setState((s) => ({
           ...s,
@@ -81,7 +84,7 @@ export function useResearch() {
           hi: d.report.map((r) => r.ci90[1]),
         })),
       );
-      on<{ text: string }>("answer", (d) => setState((s) => ({ ...s, answer: d.text })));
+      on<{ text: string; refs?: Ref[] }>("answer", (d) => setState((s) => ({ ...s, answer: d.text, refs: d.refs ?? [] })));
       on<{ message: string }>("failure", (d) => setState((s) => ({ ...s, status: "error", error: d.message })));
       on("end", () => {
         ended = true;

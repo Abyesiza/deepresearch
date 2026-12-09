@@ -3,7 +3,7 @@ import random
 import re
 
 from deepresearch.core import Doc, Hit
-from deepresearch.engine import FOLLOW, JUDGE, PLAN, TRANSLATE
+from deepresearch.engine import FOLLOW, JUDGE, PLAN, TRANSLATE, WIDEN
 from deepresearch.sources import Source
 
 TRUTH = [1, -1, 1]
@@ -51,6 +51,8 @@ def fake_llm(system, prompt):
         return json.dumps({"t": [f"[{d['lang']}] {q}" for q in d["queries"]]})
     if system == FOLLOW:
         return json.dumps({"queries": ["A B independent replication"]})
+    if system == WIDEN:
+        return json.dumps({"queries": ["A B controlled trial", "A B longitudinal data"]})
     return "{}"
 
 

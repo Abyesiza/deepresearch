@@ -13,6 +13,10 @@ class Hit:
     lang: str = "en"
     region: str = "wt-wt"
     arm: str = ""
+    # Sources that already return the content (social posts, abstracts) fill these so the reader skips fetching.
+    text: str = ""
+    domain: str = ""
+    kind: str = ""
 
 
 @dataclass
@@ -24,6 +28,7 @@ class Doc:
     lang: str = "en"
     region: str = "wt-wt"
     links: tuple = ()
+    via: str = ""
 
 
 @dataclass

@@ -4,9 +4,9 @@ import { useState, type FormEvent, type KeyboardEvent } from "react";
 import type { Depth } from "@/lib/types";
 
 const DEPTHS: { id: Depth; label: string; hint: string }[] = [
-  { id: "quick", label: "Quick", hint: "~1–3 min · up to 24 sources" },
-  { id: "standard", label: "Standard", hint: "~3–8 min · up to 80 sources" },
-  { id: "deep", label: "Deep", hint: "10+ min · up to 400 sources" },
+  { id: "quick", label: "Quick", hint: "~2–5 min · up to 48 sources · 1 deepening pass" },
+  { id: "standard", label: "Standard", hint: "~5–12 min · up to 160 sources · 2 deepening passes" },
+  { id: "deep", label: "Deep", hint: "15+ min · up to 700 sources · 3 deepening passes" },
 ];
 
 export function Composer({ onSubmit, initial = "" }: { onSubmit: (q: string, d: Depth) => void; initial?: string }) {

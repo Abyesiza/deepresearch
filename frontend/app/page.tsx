@@ -5,7 +5,7 @@ import { Activity } from "@/components/Activity";
 import { Answer } from "@/components/Answer";
 import { Composer } from "@/components/Composer";
 import { HypothesisList } from "@/components/HypothesisList";
-import { Progress, stageText } from "@/components/Progress";
+import { Progress, DeepenBanner, stageText } from "@/components/Progress";
 import { SourceList } from "@/components/SourceList";
 import { useResearch } from "@/lib/useResearch";
 import type { Depth } from "@/lib/types";
@@ -56,8 +56,8 @@ export default function Home() {
         <section className="hero">
           <h1 className="display">What should we find out?</h1>
           <p className="subhead">
-            Ask a question. We frame competing hypotheses, search across languages and sources, and weigh what we read by
-            independence and reliability — not by how often it is repeated.
+            Ask a question. We frame competing hypotheses, search the web, news, papers and discussions across languages, and
+            weigh what we read by independence and reliability — then keep digging wherever the evidence is still thin.
           </p>
           <Composer key={draft} onSubmit={run} initial={draft} />
           <div className="examples">
@@ -104,7 +104,7 @@ export default function Home() {
         <p className="helper eyebrow">
           <span className={`pulse${running ? " is-on" : ""}`} aria-hidden="true" />
           {running ? "Researching" : state.status === "error" ? "Stopped" : "Complete"} · {state.depth} · {time} ·{" "}
-          {state.sources.length} sources
+          {state.sources.length} sources{state.deepens.length ? ` · deepened ×${state.deepens.length}` : ""}
         </p>
         <h1 className="question">{state.question}</h1>
         <Progress state={state} />
@@ -137,7 +137,7 @@ export default function Home() {
               ) : null}
               {state.answer ? (
                 <>
-                  <Answer text={state.answer} sources={state.sources} />
+                  <Answer text={state.answer} refs={state.refs} />
                   {state.report ? (
                     <div className="summary">
                       <h3 className="section-title">How the evidence stacks up</h3>
@@ -154,6 +154,7 @@ export default function Home() {
                     <span className="spinner" aria-hidden="true" />
                     {stageText(state)}
                   </p>
+                  <DeepenBanner state={state} />
                   {state.hypotheses.length ? (
                     <>
                       <h3 className="section-title">Hypotheses under test</h3>
