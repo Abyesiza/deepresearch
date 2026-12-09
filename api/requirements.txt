@@ -1,0 +1,9 @@
+trafilatura
+pymupdf
+numpy
+pytest
+google-genai
+fastapi
+uvicorn[standard]
+python-dotenv
+truststore

@@ -1,0 +1,70 @@
+# ---------------------------------------------------------------
+# Monorepo: api/ (FastAPI + Python) and frontend/ (Next.js)
+# Patterns without a leading "/" match at any depth.
+# ---------------------------------------------------------------
+
+# ----- Secrets / environment -----
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# ----- OS / editor -----
+.DS_Store
+Thumbs.db
+desktop.ini
+.idea/
+.vscode/*
+!.vscode/extensions.json
+*.swp
+*~
+
+# ----- Logs -----
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+
+# ===============================================================
+# api/ (Python)
+# ===============================================================
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Page-fetch cache written by deepresearch.reader.Reader
+api/.cache/
+# Runtime artifacts: pretrained causal model (regenerated on boot) and recorded training rows
+api/data/
+
+# Rust scorer build output (source is kept for reference)
+api/scorer/target/
+
+# ===============================================================
+# frontend/ (Next.js)
+# ===============================================================
+node_modules/
+.pnp
+.pnp.*
+.yarn/*
+!.yarn/patches
+!.yarn/plugins
+!.yarn/releases
+!.yarn/versions
+frontend/.next/
+frontend/out/
+frontend/build/
+frontend/coverage/
+.vercel
+*.tsbuildinfo
+next-env.d.ts
